@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>No More Tears Challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            width: 90%;
+            max-width: 800px;
+            height: 90vh;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 30px rgba(0, 150, 255, 0.3);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .game-title {
+            font-size: 2.5rem;
+            color: #ff6b6b;
+            text-shadow: 0 0 10px rgba(255, 107, 107, 0.7);
+        }
+
+        .game-stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+        }
+
+        .lives {
+            color: #ff6b6b;
+        }
+
+        .level {
+            color: #4ecdc4;
+        }
+
+        .game-area {
+            flex-grow: 1;
+            position: relative;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ex-character {
+            position: absolute;
+            font-size: 5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            z-index: 2;
+            user-select: none;
+        }
+
+        .crying {
+            animation: cry 0.5s infinite alternate;
+        }
+
+        @keyframes cry {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.2); }
+        }
+
+        .emoji {
+            position: absolute;
+            font-size: 3rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            z-index: 1;
+            user-select: none;
+        }
+
+        .matched {
+            animation: match 0.5s forwards;
+        }
+
+        @keyframes match {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        .third-party {
+            position: absolute;
+            font-size: 4rem;
+            z-index: 3;
+            animation: moveAround 5s infinite alternate;
+            user-select: none;
+        }
+
+        @keyframes moveAround {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(100px, 50px); }
+            50% { transform: translate(-50px, 100px); }
+            75% { transform: translate(80px, -30px); }
+            100% { transform: translate(-30px, -80px); }
+        }
+
+        .message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+            max-width: 80%;
+            z-index: 10;
+            display: none;
+        }
+
+        .controls {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            font-size: 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.5);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            display: none;
+        }
+
+        .game-over h2 {
+            font-size: 3rem;
+            color: #ff6b6b;
+            margin-bottom: 20px;
+        }
+
+        .game-over p {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .tear-meter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 30px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column-reverse;
+        }
+
+        .tear-fill {
+            width: 100%;
+            background: linear-gradient(to top, #3498db, #2980b9);
+            transition: height 0.3s ease;
+            border-radius: 15px;
+        }
+
+        .tear-warning {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            color: #ff6b6b;
+            display: none;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .level-complete {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            display: none;
+        }
+
+        .level-complete h2 {
+            font-size: 3rem;
+            color: #4ecdc4;
+            margin-bottom: 20px;
+        }
+
+        .level-complete p {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+        }
+
+        .cry-timer {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            z-index: 5;
+        }
+
+        .cry-timer.active {
+            display: flex;
+            border: 3px solid #ff6b6b;
+            animation: timerPulse 1s infinite;
+        }
+
+        @keyframes timerPulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 107, 107, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+        }
+
+        .cry-timer.warning {
+            border-color: #ff3030;
+            animation: timerWarning 0.5s infinite;
+        }
+
+        @keyframes timerWarning {
+            0% { box-shadow: 0 0 0 0 rgba(255, 48, 48, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 48, 48, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 48, 48, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1 class="game-title">No More Tears Challenge</h1>
+            <div class="game-stats">
+                <div class="stat lives">❤️ Lives: <span id="lives-count">3</span></div>
+                <div class="stat level">🏆 Level: <span id="level-count">1</span></div>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <strong>Instructions:</strong> Don't let your ex cry! Press SPACEBAR or CLICK the ex when they start crying. You have 5 seconds to stop them from crying! Match emojis to prevent tears. If the ex cries for 5 seconds, you lose a life. Game over at 0 lives. Watch out for third parties!
+        </div>
+
+        <div class="game-area" id="game-area">
+            <div class="tear-meter">
+                <div class="tear-fill" id="tear-fill"></div>
+            </div>
+            <div class="tear-warning" id="tear-warning">😭</div>
+            <div class="ex-character" id="ex-character">😢</div>
+            <div class="cry-timer" id="cry-timer">5</div>
+            <div class="message" id="message"></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="start-btn">Start Game</button>
+            <button class="btn" id="restart-btn" style="display: none;">Restart Game</button>
+        </div>
+
+        <div class="game-over" id="game-over">
+            <h2>Game Over!</h2>
+            <p>You couldn't stop the tears. Your ex has moved on with a third party!</p>
+            <button class="btn" id="try-again-btn">Try Again</button>
+        </div>
+
+        <div class="level-complete" id="level-complete">
+            <h2>Level Complete!</h2>
+            <p>You're one step closer to moving on!</p>
+            <button class="btn" id="next-level-btn">Next Level</button>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let gameActive = false;
+        let currentLevel = 1;
+        let lives = 3;
+        let tearMeter = 0;
+        let tearInterval;
+        let gameTimer;
+        let emojiSpawnInterval;
+        let thirdPartyInterval;
+        let aiSpeakInterval;
+        let isCrying = false;
+        let matchedEmojis = 0;
+        let requiredMatches = 5;
+        let cryTimer;
+        let cryCountdown;
+        let cryTimerElement = document.getElementById('cry-timer');
+        
+        // DOM elements
+        const gameArea = document.getElementById('game-area');
+        const exCharacter = document.getElementById('ex-character');
+        const messageBox = document.getElementById('message');
+        const livesCount = document.getElementById('lives-count');
+        const levelCount = document.getElementById('level-count');
+        const tearFill = document.getElementById('tear-fill');
+        const tearWarning = document.getElementById('tear-warning');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const gameOverScreen = document.getElementById('game-over');
+        const levelCompleteScreen = document.getElementById('level-complete');
+        const tryAgainBtn = document.getElementById('try-again-btn');
+        const nextLevelBtn = document.getElementById('next-level-btn');
+        
+        // Sound effects (using placeholder URLs)
+        const soundEffects = {
+            cry: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-crying-baby-1.mp3'),
+            match: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3'),
+            levelUp: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3'),
+            gameOver: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-retro-arcade-game-over-470.mp3'),
+            spacebar: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3'),
+            timer: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-alarm-digital-clock-beep-989.mp3'),
+            thirdParty: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-game-show-suspense-waiting-668.mp3')
+        };
+        
+        // Emojis for matching
+        const emojis = ['😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '😉', '😌', '😍', '🥰', '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🤩', '🥳', '😏', '😒', '😞', '😔', '😟', '😕', '🙁', '☹️', '😣', '😖', '😫', '😩', '🥺', '😢', '😭', '😤', '😠', '😡', '🤬', '🤯', '😳', '🥵', '🥶', '😱', '😨', '😰', '😥', '😓', '🤗', '🤔', '🤭', '🤫', '🤥', '😶', '😐', '😑', '😬', '🙄', '😯', '😦', '😧', '😮', '😲', '🥱', '😴', '🤤', '😪', '😵', '🤐', '🥴', '🤢', '🤮', '🤧', '😷', '🤒', '🤕', '🤑', '🤠', '😈', '👿', '👹', '👺', '🤡', '💩', '👻', '💀', '☠️', '👽', '👾', '🤖', '🎃', '😺', '😸', '😹', '😻', '😼', '😽', '🙀', '😿', '😾'];
+        
+        // Third party characters
+        const thirdParties = ['👩‍❤️‍👨', '👨‍❤️‍👨', '👩‍❤️‍👩', '💑', '👩‍❤️‍💋‍👨', '👨‍❤️‍💋‍👨', '👩‍❤️‍💋‍👩'];
+        
+        // AI voice messages
+        const aiMessages = [
+            "Don't let your ex cry! Press spacebar or click the ex!",
+            "Match the emojis to prevent tears!",
+            "Your ex is about to cry! Quick!",
+            "Good job! Keep it up!",
+            "Watch out for third parties!",
+            "You're doing great! Keep moving on!",
+            "Don't give up! You can do this!",
+            "Focus on matching those emojis!",
+            "Your ex is feeling sad! Cheer them up!",
+            "Third party alert! Stay strong!",
+            "Hurry! You only have 5 seconds!",
+            "Click the ex or press spacebar now!"
+        ];
+        
+        // Initialize game
+        function initGame() {
+            gameActive = false;
+            currentLevel = 1;
+            lives = 3;
+            tearMeter = 0;
+            matchedEmojis = 0;
+            requiredMatches = 5;
+            isCrying = false;
+            
+            updateUI();
+            positionExCharacter();
+            
+            startBtn.style.display = 'inline-block';
+            restartBtn.style.display = 'none';
+            gameOverScreen.style.display = 'none';
+            levelCompleteScreen.style.display = 'none';
+            cryTimerElement.classList.remove('active', 'warning');
+        }
+        
+        // Update UI elements
+        function updateUI() {
+            livesCount.textContent = lives;
+            levelCount.textContent = currentLevel;
+            tearFill.style.height = `${tearMeter}%`;
+            
+            if (tearMeter > 70) {
+                tearWarning.style.display = 'block';
+            } else {
+                tearWarning.style.display = 'none';
+            }
+        }
+        
+        // Position ex character randomly
+        function positionExCharacter() {
+            const gameAreaRect = gameArea.getBoundingClientRect();
+            const maxX = gameAreaRect.width - 100;
+            const maxY = gameAreaRect.height - 100;
+            
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+            
+            exCharacter.style.left = `${randomX}px`;
+            exCharacter.style.top = `${randomY}px`;
+        }
+        
+        // Start the game
+        function startGame() {
+            gameActive = true;
+            startBtn.style.display = 'none';
+            restartBtn.style.display = 'inline-block';
+            
+            // Start increasing tear meter
+            tearInterval = setInterval(() => {
+                if (gameActive) {
+                    tearMeter += 2 + (currentLevel * 0.5);
+                    updateUI();
+                    
+                    if (tearMeter >= 100) {
+                        startCrying();
+                    }
+                    
+                    // Make ex cry when tear meter is high
+                    if (tearMeter > 70 && !isCrying) {
+                        startCrying();
+                    }
+                }
+            }, 100);
+            
+            // Spawn emojis
+            emojiSpawnInterval = setInterval(() => {
+                if (gameActive) {
+                    spawnEmoji();
+                }
+            }, 2000 - (currentLevel * 15)); // Faster spawning as levels increase
+            
+            // Spawn third parties
+            thirdPartyInterval = setInterval(() => {
+                if (gameActive && currentLevel > 3) {
+                    spawnThirdParty();
+                }
+            }, 10000 - (currentLevel * 50)); // More frequent as levels increase
+            
+            // AI voice messages
+            aiSpeakInterval = setInterval(() => {
+                if (gameActive) {
+                    speakRandomMessage();
+                }
+            }, 15000);
+            
+            // Initial message
+            showMessage("Level " + currentLevel + " started! Don't let your ex cry!", 2000);
+            speakText("Level " + currentLevel + " started! Don't let your ex cry!");
+        }
+        
+        // Start crying with 5-second timer
+        function startCrying() {
+            if (isCrying) return;
+            
+            isCrying = true;
+            exCharacter.textContent = '😭';
+            exCharacter.classList.add('crying');
+            
+            if (!soundEffects.cry.paused) {
+                soundEffects.cry.currentTime = 0;
+            }
+            soundEffects.cry.play();
+            
+            // Show and start the cry timer
+            cryTimerElement.classList.add('active');
+            cryTimerElement.textContent = '5';
+            
+            let timeLeft = 5;
+            cryCountdown = setInterval(() => {
+                timeLeft--;
+                cryTimerElement.textContent = timeLeft;
+                
+                if (timeLeft <= 2) {
+                    cryTimerElement.classList.add('warning');
+                    if (!soundEffects.timer.paused) {
+                        soundEffects.timer.currentTime = 0;
+                    }
+                    soundEffects.timer.play();
+                }
+                
+                if (timeLeft <= 0) {
+                    loseLife();
+                }
+            }, 1000);
+            
+            // Set timeout to lose life if not stopped
+            cryTimer = setTimeout(() => {
+                if (isCrying) {
+                    loseLife();
+                }
+            }, 5000);
+        }
+        
+        // Stop crying
+        function stopCrying() {
+            if (!isCrying) return;
+            
+            isCrying = false;
+            exCharacter.textContent = '😢';
+            exCharacter.classList.remove('crying');
+            cryTimerElement.classList.remove('active', 'warning');
+            
+            // Clear timers
+            clearTimeout(cryTimer);
+            clearInterval(cryCountdown);
+            
+            soundEffects.cry.pause();
+            soundEffects.timer.pause();
+            
+            // Reduce tear meter
+            tearMeter = Math.max(0, tearMeter - 30);
+            updateUI();
+            
+            soundEffects.spacebar.play();
+        }
+        
+        // Spawn an emoji
+        function spawnEmoji() {
+            const emoji = document.createElement('div');
+            emoji.className = 'emoji';
+            
+            const gameAreaRect = gameArea.getBoundingClientRect();
+            const maxX = gameAreaRect.width - 100;
+            const maxY = gameAreaRect.height - 100;
+            
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+            
+            emoji.style.left = `${randomX}px`;
+            emoji.style.top = `${randomY}px`;
+            
+            // Random emoji
+            const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+            emoji.textContent = randomEmoji;
+            
+            // Add click event
+            emoji.addEventListener('click', () => {
+                matchEmoji(emoji);
+            });
+            
+            gameArea.appendChild(emoji);
+            
+            // Remove emoji after some time if not matched
+            setTimeout(() => {
+                if (emoji.parentNode) {
+                    emoji.remove();
+                }
+            }, 5000 - (currentLevel * 20)); // Shorter time as levels increase
+        }
+        
+        // Match an emoji
+        function matchEmoji(emoji) {
+            if (!gameActive) return;
+            
+            emoji.classList.add('matched');
+            matchedEmojis++;
+            
+            // Reduce tear meter
+            tearMeter = Math.max(0, tearMeter - 10);
+            updateUI();
+            
+            soundEffects.match.play();
+            
+            // Check if level complete
+            if (matchedEmojis >= requiredMatches) {
+                levelComplete();
+            }
+            
+            // Remove emoji after animation
+            setTimeout(() => {
+                emoji.remove();
+            }, 500);
+        }
+        
+        // Spawn a third party
+        function spawnThirdParty() {
+            const thirdParty = document.createElement('div');
+            thirdParty.className = 'third-party';
+            
+            const gameAreaRect = gameArea.getBoundingClientRect();
+            const maxX = gameAreaRect.width - 100;
+            const maxY = gameAreaRect.height - 100;
+            
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+            
+            thirdParty.style.left = `${randomX}px`;
+            thirdParty.style.top = `${randomY}px`;
+            
+            // Random third party character
+            const randomThirdParty = thirdParties[Math.floor(Math.random() * thirdParties.length)];
+            thirdParty.textContent = randomThirdParty;
+            
+            gameArea.appendChild(thirdParty);
+            
+            // Play third party sound
+            soundEffects.thirdParty.play();
+            
+            // Increase tear meter while third party is present
+            const thirdPartyEffect = setInterval(() => {
+                if (gameActive && thirdParty.parentNode) {
+                    tearMeter = Math.min(100, tearMeter + 2);
+                    updateUI();
+                    
+                    // Higher chance to cry when third party is present
+                    if (tearMeter > 50 && !isCrying && Math.random() > 0.7) {
+                        startCrying();
+                    }
+                } else {
+                    clearInterval(thirdPartyEffect);
+                }
+            }, 200);
+            
+            // Remove third party after some time
+            setTimeout(() => {
+                if (thirdParty.parentNode) {
+                    thirdParty.remove();
+                    clearInterval(thirdPartyEffect);
+                }
+            }, 8000 - (currentLevel * 30)); // Shorter time as levels increase
+        }
+        
+        // Lose a life
+        function loseLife() {
+            lives--;
+            updateUI();
+            
+            if (lives <= 0) {
+                gameOver();
+            } else {
+                tearMeter = 0;
+                stopCrying();
+                
+                showMessage(`You lost a life! ${lives} lives remaining.`, 2000);
+                speakText(`You lost a life! ${lives} lives remaining.`);
+                
+                // Reset position
+                positionExCharacter();
+            }
+        }
+        
+        // Game over
+        function gameOver() {
+            gameActive = false;
+            clearInterval(tearInterval);
+            clearInterval(emojiSpawnInterval);
+            clearInterval(thirdPartyInterval);
+            clearInterval(aiSpeakInterval);
+            
+            gameOverScreen.style.display = 'flex';
+            soundEffects.gameOver.play();
+            
+            speakText("Game over! Your ex has moved on with a third party!");
+        }
+        
+        // Level complete
+        function levelComplete() {
+            gameActive = false;
+            clearInterval(tearInterval);
+            clearInterval(emojiSpawnInterval);
+            clearInterval(thirdPartyInterval);
+            clearInterval(aiSpeakInterval);
+            
+            levelCompleteScreen.style.display = 'flex';
+            soundEffects.levelUp.play();
+            
+            speakText("Level complete! You're one step closer to moving on!");
+        }
+        
+        // Next level
+        function nextLevel() {
+            currentLevel++;
+            matchedEmojis = 0;
+            requiredMatches = 5 + (currentLevel * 2); // More matches required as levels increase
+            tearMeter = 0;
+            isCrying = false;
+            
+            exCharacter.textContent = '😢';
+            exCharacter.classList.remove('crying');
+            
+            // Remove all emojis and third parties
+            document.querySelectorAll('.emoji, .third-party').forEach(el => el.remove());
+            
+            levelCompleteScreen.style.display = 'none';
+            updateUI();
+            positionExCharacter();
+            
+            gameActive = true;
+            
+            // Restart intervals
+            tearInterval = setInterval(() => {
+                if (gameActive) {
+                    tearMeter += 2 + (currentLevel * 0.5);
+                    updateUI();
+                    
+                    if (tearMeter >= 100) {
+                        startCrying();
+                    }
+                    
+                    if (tearMeter > 70 && !isCrying) {
+                        startCrying();
+                    }
+                }
+            }, 100);
+            
+            emojiSpawnInterval = setInterval(() => {
+                if (gameActive) {
+                    spawnEmoji();
+                }
+            }, 2000 - (currentLevel * 15));
+            
+            if (currentLevel > 3) {
+                thirdPartyInterval = setInterval(() => {
+                    if (gameActive) {
+                        spawnThirdParty();
+                    }
+                }, 10000 - (currentLevel * 50));
+            }
+            
+            aiSpeakInterval = setInterval(() => {
+                if (gameActive) {
+                    speakRandomMessage();
+                }
+            }, 15000);
+            
+            showMessage("Level " + currentLevel + " started! Don't let your ex cry!", 2000);
+            speakText("Level " + currentLevel + " started! Don't let your ex cry!");
+        }
+        
+        // Show a message
+        function showMessage(text, duration) {
+            messageBox.textContent = text;
+            messageBox.style.display = 'block';
+            
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, duration);
+        }
+        
+        // Speak text using Web Speech API
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 1.2;
+                utterance.pitch = 1;
+                utterance.volume = 0.8;
+                speechSynthesis.speak(utterance);
+            }
+        }
+        
+        // Speak a random AI message
+        function speakRandomMessage() {
+            const randomMessage = aiMessages[Math.floor(Math.random() * aiMessages.length)];
+            speakText(randomMessage);
+        }
+        
+        // Event listeners
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', () => {
+            clearInterval(tearInterval);
+            clearInterval(emojiSpawnInterval);
+            clearInterval(thirdPartyInterval);
+            clearInterval(aiSpeakInterval);
+            
+            // Remove all emojis and third parties
+            document.querySelectorAll('.emoji, .third-party').forEach(el => el.remove());
+            
+            initGame();
+            startGame();
+        });
+        
+        tryAgainBtn.addEventListener('click', () => {
+            initGame();
+        });
+        
+        nextLevelBtn.addEventListener('click', nextLevel);
+        
+        // Spacebar to stop crying
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && gameActive && isCrying) {
+                e.preventDefault();
+                stopCrying();
+            }
+        });
+        
+        // Click on ex character to stop crying
+        exCharacter.addEventListener('click', () => {
+            if (gameActive && isCrying) {
+                stopCrying();
+            }
+        });
+        
+        // Initialize the game
+        initGame();
+    </script>
+</body>
+</html>
